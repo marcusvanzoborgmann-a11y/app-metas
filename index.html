@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Metas">
+<meta name="theme-color" content="#f2f7f2">
+<title>Painel de Metas</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#f2f7f2;
+  --surface:#ffffff;
+  --surface-2:#eef5ee;
+  --line:#e0ecdf;
+  --text:#28382a;
+  --muted:#7c8c7d;
+  --gold:#4a9d55;
+  --gold-dim:#357a40;
+  --good:#3fac5c;
+  --bad:#e1685a;
+  --mono:'Nunito',sans-serif;
+  --sans:'Nunito',sans-serif;
+  --heading:'Baloo 2',cursive;
+  --shadow:0 6px 18px rgba(74,157,85,.10), 0 1px 3px rgba(74,157,85,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{overscroll-behavior:none;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  padding:calc(20px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:520px;margin:0 auto;}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:12px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;
+  margin-bottom:28px;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin:0 0 6px;
+}
+h1{margin:0;font-family:var(--heading);font-size:24px;font-weight:700;letter-spacing:-.01em;}
+.pace{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+  text-align:right;
+}
+.pace b{color:var(--text);font-weight:600;}
+
+/* GAUGE CLUSTER */
+.cluster{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:22px;
+}
+.gcard{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.gauge{
+  width:88px;height:88px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  margin-bottom:10px;
+}
+.gauge::before{
+  content:"";
+  position:absolute;inset:8px;
+  border-radius:50%;
+  background:var(--surface);
+}
+.gauge-inner{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+}
+.gauge-val{
+  font-family:var(--heading);
+  font-size:15px;
+  font-weight:700;
+}
+.gauge-sub{
+  font-family:var(--mono);
+  font-size:8.5px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.glabel{
+  font-size:10.5px;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.gstatus{
+  font-family:var(--sans);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  margin-top:6px;
+  padding:3px 8px;
+  border-radius:20px;
+}
+.gstatus.good{color:var(--good);background:rgba(63,172,92,.12);}
+.gstatus.bad{color:var(--bad);background:rgba(225,104,90,.12);}
+
+/* FORM */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.panel h2{
+  margin:0 0 14px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.field label{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:5px;
+  font-family:var(--mono);
+}
+.field input{
+  width:100%;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:13px;
+  padding:12px 12px;
+  font-family:var(--mono);
+  font-size:16px;
+}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(74,157,85,.15);}
+.btnrow{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;}
+button{
+  font-family:var(--sans);
+  font-weight:700;
+  font-size:14px;
+  border:none;
+  border-radius:14px;
+  padding:13px 18px;
+  cursor:pointer;
+  transition:transform .12s ease;
+}
+button:active{transform:scale(.97);}
+.btn-primary{background:var(--gold);color:#ffffff;}
+.btn-primary:hover{background:var(--gold-dim);}
+.btn-ghost{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+
+/* TABLE */
+table{width:100%;min-width:520px;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;}
+th{
+  text-align:left;
+  color:var(--muted);
+  font-weight:500;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:8px 10px;
+  border-bottom:1px solid var(--line);
+}
+td{padding:9px 10px;border-bottom:1px solid var(--line);}
+tr:last-child td{border-bottom:none;}
+.tag{padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;}
+.tag.good{color:var(--good);background:rgba(63,172,92,.12);}
+.tag.bad{color:var(--bad);background:rgba(225,104,90,.12);}
+.del{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:15px;padding:4px 8px;border-radius:8px;
+}
+.del:hover{color:var(--bad);background:rgba(225,104,90,.1);}
+.empty{
+  color:var(--muted);
+  text-align:center;
+  padding:24px;
+  font-size:13px;
+}
+.goals-toggle{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--muted);
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  background:none;border:none;padding:0;
+}
+.banner{
+  font-family:var(--sans);
+  font-weight:600;
+  font-size:12.5px;
+  padding:12px 16px;
+  border-radius:14px;
+  margin-bottom:16px;
+  display:none;
+}
+.banner.show{display:block;}
+.banner.ok{background:rgba(63,172,92,.12);color:var(--good);border:1px solid rgba(63,172,92,.25);}
+.banner.err{background:rgba(225,104,90,.12);color:var(--bad);border:1px solid rgba(225,104,90,.25);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner" id="statusBanner"></div>
+
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg viewBox="0 0 100 100" width="30" height="30" style="flex-shrink:0;"><path d="M38 4h24v30h30v24H62v30H38V58H8V34h30V4z" fill="var(--gold)"/></svg>
+      <div>
+        <p class="eyebrow" id="monthLabel">Carregando...</p>
+        <h1>Painel de metas</h1>
+      </div>
+    </div>
+    <div class="pace" id="paceLabel"></div>
+  </div>
+
+  <div class="cluster">
+    <div class="gcard">
+      <div class="gauge" id="gaugeSimilar"><div class="gauge-inner"><div class="gauge-val" id="valSimilar">R$0</div><div class="gauge-sub" id="subSimilar">/ R$0</div></div></div>
+      <div class="glabel">Similar acumulado</div>
+      <div class="gstatus" id="statusSimilar">—</div>
+    </div>
+    <div class="gcard">
+      <div class="gauge" id="gaugeTicket"><div class="gauge-inner"><div class="gauge-val" id="valTicket">R$0</div><div class="gauge-sub" id="subTicket">meta R$0</div></div></div>
+      <div class="glabel">Ticket médio</div>
+      <div class="gstatus" id="statusTicket">—</div>
+    </div>
+    <div class="gcard">
+      <div class="gauge" id="gaugePerc"><div class="gauge-inner"><div class="gauge-val" id="valPerc">0%</div><div class="gauge-sub" id="subPerc">meta 0%</div></div></div>
+      <div class="glabel">% similar médio</div>
+      <div class="gstatus" id="statusPerc">—</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Lançar dia</h2>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>Data</label><input type="date" id="fDate"></div>
+      <div class="field"><label>Venda total (R$)</label><input type="number" step="0.01" inputmode="decimal" id="fTotal" placeholder="0,00"></div>
+      <div class="field"><label>Similar (R$)</label><input type="number" step="0.01" inputmode="decimal" id="fSimilar" placeholder="0,00"></div>
+      <div class="field"><label>% Similar</label><input type="number" step="0.1" inputmode="decimal" id="fPerc" placeholder="0,0"></div>
+      <div class="field"><label>Ticket (R$)</label><input type="number" step="0.01" inputmode="decimal" id="fTicket" placeholder="0,00"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Nº clientes</label><input type="number" step="1" inputmode="numeric" id="fClientes" placeholder="0"></div>
+    </div>
+    <div class="btnrow">
+      <button class="goals-toggle" id="toggleGoals" style="margin-right:auto;">editar metas</button>
+      <button class="btn-primary" id="saveBtn">Salvar dia</button>
+    </div>
+    <div id="goalsPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
+      <div class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="field"><label>Meta similar (R$)</label><input type="number" id="gSimilar" value="37000"></div>
+        <div class="field"><label>Meta ticket (R$)</label><input type="number" id="gTicket" value="103"></div>
+        <div class="field"><label>Meta % similar</label><input type="number" id="gPerc" value="30"></div>
+      </div>
+      <div class="btnrow"><button class="btn-ghost" id="saveGoals">Salvar metas</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Histórico do mês</h2>
+    <div id="tableWrap" style="overflow-x:auto;"></div>
+  </div>
+
+  <p style="text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:24px;line-height:1.6;">
+    Dica: toque em compartilhar/menu do navegador → "Adicionar à Tela de Início"<br>pra abrir isso como um app, direto do seu celular.
+  </p>
+
+</div>
+
+<script>
+const state = { entries: {}, goals: { similar: 37000, ticket: 103, perc: 30 } };
+
+const monthNames = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+function todayISO(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+function fmtMoney(v){
+  return "R$" + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+function fmtMoneyFull(v){
+  return "R$" + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function showBanner(msg, ok){
+  const b = document.getElementById('statusBanner');
+  b.textContent = msg;
+  b.className = 'banner show ' + (ok ? 'ok' : 'err');
+  if(ok){
+    setTimeout(()=>{ b.className = 'banner'; }, 2500);
+  }
+}
+
+const LS_GOALS = 'metas_goals';
+const LS_PREFIX = 'metas_entry_';
+
+function lsAvailable(){
+  try{
+    const t = '__test__';
+    localStorage.setItem(t,'1');
+    localStorage.removeItem(t);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadAll(){
+  if(!lsAvailable()){
+    showBanner('Este navegador está bloqueando armazenamento local (modo privado/anônimo?). Use uma aba normal para os dados salvarem.', false);
+  }
+  try{
+    const g = localStorage.getItem(LS_GOALS);
+    if(g) state.goals = JSON.parse(g);
+  }catch(e){}
+
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf(LS_PREFIX)===0){
+        const date = k.slice(LS_PREFIX.length);
+        try{ state.entries[date] = JSON.parse(localStorage.getItem(k)); }catch(e){}
+      }
+    }
+  }catch(e){}
+
+  document.getElementById('gSimilar').value = state.goals.similar;
+  document.getElementById('gTicket').value = state.goals.ticket;
+  document.getElementById('gPerc').value = state.goals.perc;
+
+  render();
+}
+
+function setGauge(elId, pct, color){
+  const el = document.getElementById(elId);
+  const clamped = Math.max(0, Math.min(100, pct));
+  el.style.background = `conic-gradient(${color} ${clamped}%, var(--surface-2) ${clamped}% 100%)`;
+}
+
+function render(){
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const dayOfMonth = now.getDate();
+
+  document.getElementById('monthLabel').textContent = monthNames[month] + " · " + year;
+
+  const dates = Object.keys(state.entries).sort();
+  const entriesArr = dates.map(d => ({date:d, ...state.entries[d]}));
+
+  // totals
+  const totalVendaTotal = entriesArr.reduce((s,e)=>s+(Number(e.total)||0),0);
+  const totalSimilar = entriesArr.reduce((s,e)=>s+(Number(e.similar)||0),0);
+  const avgTicket = entriesArr.length ? entriesArr.reduce((s,e)=>s+(Number(e.ticket)||0),0)/entriesArr.length : 0;
+  const avgPerc = entriesArr.length ? entriesArr.reduce((s,e)=>s+(Number(e.percSimilar)||0),0)/entriesArr.length : 0;
+
+  const goalSimilar = Number(state.goals.similar)||1;
+  const goalTicket = Number(state.goals.ticket)||1;
+  const goalPerc = Number(state.goals.perc)||1;
+
+  // similar gauge
+  const pctSimilar = (totalSimilar/goalSimilar)*100;
+  setGauge('gaugeSimilar', pctSimilar, 'var(--gold)');
+  document.getElementById('valSimilar').textContent = fmtMoney(totalSimilar);
+  document.getElementById('subSimilar').textContent = "/ " + fmtMoney(goalSimilar);
+  const statusSimilar = document.getElementById('statusSimilar');
+  statusSimilar.textContent = pctSimilar.toFixed(0) + "% da meta";
+  statusSimilar.className = "gstatus " + (pctSimilar>=100?"good":(pctSimilar >= (dayOfMonth/daysInMonth*100 - 5) ? "good":"bad"));
+
+  // ticket gauge
+  const pctTicket = (avgTicket/goalTicket)*100;
+  setGauge('gaugeTicket', pctTicket, avgTicket>=goalTicket?'var(--good)':'var(--bad)');
+  document.getElementById('valTicket').textContent = fmtMoneyFull(avgTicket);
+  document.getElementById('subTicket').textContent = "meta " + fmtMoneyFull(goalTicket);
+  const statusTicket = document.getElementById('statusTicket');
+  statusTicket.textContent = avgTicket>=goalTicket ? "acima da meta" : "abaixo da meta";
+  statusTicket.className = "gstatus " + (avgTicket>=goalTicket?"good":"bad");
+
+  // perc gauge
+  const pctPerc = (avgPerc/goalPerc)*100;
+  setGauge('gaugePerc', pctPerc, avgPerc>=goalPerc?'var(--good)':'var(--bad)');
+  document.getElementById('valPerc').textContent = avgPerc.toFixed(1) + "%";
+  document.getElementById('subPerc').textContent = "meta " + goalPerc + "%";
+  const statusPerc = document.getElementById('statusPerc');
+  statusPerc.textContent = avgPerc>=goalPerc ? "acima da meta" : "abaixo da meta";
+  statusPerc.className = "gstatus " + (avgPerc>=goalPerc?"good":"bad");
+
+  // pace projection
+  if(entriesArr.length){
+    const dailyAvg = totalSimilar/entriesArr.length;
+    const projected = dailyAvg*daysInMonth;
+    document.getElementById('paceLabel').innerHTML =
+      `Venda total no mês: <b>${fmtMoney(totalVendaTotal)}</b><br>Ritmo projeta <b>${fmtMoney(projected)}</b> em similar · dia ${dayOfMonth} de ${daysInMonth}`;
+  }else{
+    document.getElementById('paceLabel').textContent = `dia ${dayOfMonth} de ${daysInMonth}`;
+  }
+
+  // table
+  const tableWrap = document.getElementById('tableWrap');
+  if(!entriesArr.length){
+    tableWrap.innerHTML = '<div class="empty">Nenhum dia lançado ainda. Preencha o formulário acima.</div>';
+    return;
+  }
+  const rows = entriesArr.slice().reverse().map(e=>{
+    const dateFmt = e.date.split('-').reverse().join('/');
+    const percTag = (Number(e.percSimilar)||0) >= goalPerc ? 'good' : 'bad';
+    const ticketTag = (Number(e.ticket)||0) >= goalTicket ? 'good' : 'bad';
+    return `<tr>
+      <td>${dateFmt}</td>
+      <td>${fmtMoneyFull(e.total)}</td>
+      <td>${fmtMoneyFull(e.similar)}</td>
+      <td><span class="tag ${percTag}">${Number(e.percSimilar||0).toFixed(1)}%</span></td>
+      <td><span class="tag ${ticketTag}">${fmtMoneyFull(e.ticket)}</span></td>
+      <td>${e.clientes||0}</td>
+      <td><button class="del" data-date="${e.date}">✕</button></td>
+    </tr>`;
+  }).join('');
+  tableWrap.innerHTML = `<table>
+    <thead><tr><th>Data</th><th>Venda total</th><th>Similar</th><th>% Similar</th><th>Ticket</th><th>Clientes</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+
+  tableWrap.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const date = btn.getAttribute('data-date');
+      try{
+        localStorage.removeItem(LS_PREFIX+date);
+        delete state.entries[date];
+        render();
+      }catch(e){ showBanner('Erro ao apagar o dia.', false); }
+    });
+  });
+}
+
+document.getElementById('fDate').value = todayISO();
+
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const date = document.getElementById('fDate').value || todayISO();
+  const entry = {
+    total: parseFloat(document.getElementById('fTotal').value)||0,
+    similar: parseFloat(document.getElementById('fSimilar').value)||0,
+    percSimilar: parseFloat(document.getElementById('fPerc').value)||0,
+    ticket: parseFloat(document.getElementById('fTicket').value)||0,
+    clientes: parseInt(document.getElementById('fClientes').value)||0
+  };
+  try{
+    localStorage.setItem(LS_PREFIX+date, JSON.stringify(entry));
+    state.entries[date] = entry;
+    document.getElementById('fTotal').value='';
+    document.getElementById('fSimilar').value='';
+    document.getElementById('fPerc').value='';
+    document.getElementById('fTicket').value='';
+    document.getElementById('fClientes').value='';
+    render();
+    showBanner('Dia salvo com sucesso.', true);
+  }catch(e){
+    showBanner('Erro ao salvar: armazenamento indisponível neste navegador.', false);
+  }
+});
+
+document.getElementById('toggleGoals').addEventListener('click', ()=>{
+  const p = document.getElementById('goalsPanel');
+  p.style.display = p.style.display==='none' ? 'block' : 'none';
+});
+
+document.getElementById('saveGoals').addEventListener('click', ()=>{
+  const goals = {
+    similar: parseFloat(document.getElementById('gSimilar').value)||37000,
+    ticket: parseFloat(document.getElementById('gTicket').value)||103,
+    perc: parseFloat(document.getElementById('gPerc').value)||30
+  };
+  try{
+    localStorage.setItem(LS_GOALS, JSON.stringify(goals));
+    state.goals = goals;
+    document.getElementById('goalsPanel').style.display='none';
+    render();
+    showBanner('Metas atualizadas.', true);
+  }catch(e){
+    showBanner('Erro ao salvar metas.', false);
+  }
+});
+
+loadAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
